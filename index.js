@@ -15,6 +15,7 @@ const {
     proto
 } = require('@whiskeysockets/baileys');
 const pino = require('pino');
+const { getWaVersion } = require('./lib/waVersion');
 const qrcode = require('qrcode-terminal');
 const fs = require('fs-extra');
 const path = require('path');
@@ -164,11 +165,11 @@ async function startBot() {
         process.exit(1);
     }
     const { state, saveCreds } = await useMultiFileAuthState(config.SESSION_DIR);
-    const { version, isLatest } = await fetchLatestBaileysVersion();
-    console.log(`${C.c}📦 Baileys v${version.join('.')} (latest: ${isLatest})${C.r}`);
+    const { version, isLatest, source } = await getWaVersion();
+    console.log(`${C.c}📦 WhatsApp Web v${version ? version.join('.') : '(Baileys bundled default)'} (latest: ${isLatest}, source: ${source})${C.r}`);
 
     const sock = makeWASocket({
-        version,
+        ...(version ? { version } : {}), // never pass version: undefined — it would override Baileys' default
         logger: pino({ level: 'silent' }),
         printQRInTerminal: false,
         auth: {
